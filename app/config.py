@@ -1,6 +1,7 @@
 """Paths, defaults and prices. Runtime settings live in the database and are
 edited from the dashboard; the values here are only the first-run defaults."""
 import os
+import sys
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -19,10 +20,14 @@ PROFILE_DIR = ROOT / ".li-profile"  # persistent browser profile
 HOST = os.getenv("HOST", "127.0.0.1")
 PORT = int(os.getenv("PORT", "8765"))
 
-DEFAULT_USER_AGENT = (
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36"
-)
+
+def user_agent_for(platform: str) -> str:
+    """The browser signature Chrome really has on this kind of computer; a Mac signature on Windows looks fake."""
+    system = {"win32": "Windows NT 10.0; Win64; x64", "darwin": "Macintosh; Intel Mac OS X 10_15_7"}.get(platform, "X11; Linux x86_64")
+    return f"Mozilla/5.0 ({system}) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36"
+
+
+DEFAULT_USER_AGENT = user_agent_for(sys.platform)
 
 # First-run defaults. Conservative on purpose: LinkedIn restricts accounts that
 # send too many invitations or messages, or act at machine-like speed.

@@ -10,12 +10,12 @@ Autopilot runs one action at a time inside your working hours, waits a random
 delay between actions and stops for the day when a limit is reached. A
 security check or an expired session pauses autopilot until you fix it.
 """
-import fcntl
 import hashlib
 import json
 import logging
 import random
 import re
+import sys
 import threading
 import traceback
 from datetime import date, datetime, timedelta
@@ -95,6 +95,29 @@ def sequence(lead: dict, camp: dict) -> list[dict]:
     return steps
 
 
+WINDOWS = sys.platform == "win32"
+
+
+def lock_file(path):
+    """Take the "only one bot at a time" lock. Returns the open file (keep it open), or None if another copy has it.
+    Windows has no fcntl, so it locks the first byte of the file with msvcrt instead."""
+    f = None
+    try:
+        f = open(path, "a")
+        if WINDOWS:
+            import msvcrt
+            f.seek(0)
+            msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return f
+    except OSError:
+        if f:
+            f.close()
+        return None
+
+
 class Engine:
     def __init__(self, db: DB, driver_factory=LinkedIn):
         self.db = db
@@ -111,12 +134,9 @@ class Engine:
     # -- lifecycle ---------------------------------------------------------------
     def start(self) -> None:
         config.DATA_DIR.mkdir(parents=True, exist_ok=True)
-        self._lock_file = open(config.LOCK_PATH, "w")
-        try:
-            fcntl.flock(self._lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            self.owns_worker = True
-        except OSError:
-            self.owns_worker = False
+        self._lock_file = lock_file(config.LOCK_PATH)
+        self.owns_worker = self._lock_file is not None
+        if not self.owns_worker:
             self._set("blocked", "Another copy of the bot is already running autopilot.")
             return
         self._thread = threading.Thread(target=self._loop, name="autopilot", daemon=True)

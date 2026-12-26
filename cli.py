@@ -15,7 +15,7 @@ from pathlib import Path
 
 from app import config
 
-LABEL = "local.linkedin-outreach"
+LABEL = "local.linkedin-outreach-bot"
 PLIST = Path.home() / "Library" / "LaunchAgents" / f"{LABEL}.plist"
 
 
@@ -24,7 +24,7 @@ def setup_logging() -> None:
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s %(levelname)-7s %(name)s: %(message)s",
-        handlers=[logging.StreamHandler(), logging.FileHandler(config.LOGS_DIR / "outreach.log")],
+        handlers=[logging.StreamHandler(), logging.FileHandler(config.LOGS_DIR / "outreach.log", encoding="utf-8")],
     )
 
 
@@ -40,7 +40,14 @@ def step() -> None:
     print(Engine(DB()).step(force=False))
 
 
+def mac_only() -> None:
+    """The background service uses launchd, which only exists on a Mac; elsewhere say so and stop."""
+    if sys.platform != "darwin":
+        sys.exit("The background service only works on a Mac. Here, run 'uv run cli.py serve' and keep that window open.")
+
+
 def install_service() -> None:
+    mac_only()
     uv = shutil.which("uv")
     if not uv:
         sys.exit("uv not found on PATH")
@@ -63,6 +70,7 @@ def install_service() -> None:
 
 
 def uninstall_service() -> None:
+    mac_only()
     if PLIST.exists():
         subprocess.run(["launchctl", "unload", str(PLIST)], capture_output=True)
         PLIST.unlink()

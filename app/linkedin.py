@@ -14,6 +14,7 @@ import logging
 import os
 import random
 import re
+import sys
 import threading
 import time
 import unicodedata
@@ -27,6 +28,7 @@ from .templating import normalize_profile_url, profile_slug
 
 log = logging.getLogger(__name__)
 
+WINDOWS = sys.platform == "win32"
 BROWSER_LOCK = threading.Lock()
 BASE = "https://www.linkedin.com"
 _SINGLETON = ("SingletonLock", "SingletonCookie", "SingletonSocket")
@@ -57,6 +59,10 @@ def _wait_profile_free(timeout: float = 20.0) -> None:
     that crashed. Starting a second Chrome on a profile in use makes it hand off to the
     old process, so page loads hang or the launch fails."""
     deadline = time.time() + timeout
+    if WINDOWS:   # Chrome on Windows holds a file named "lockfile" that disappears when it exits
+        while (config.PROFILE_DIR / "lockfile").exists() and time.time() < deadline:
+            time.sleep(0.5)
+        return
     while (pid := _profile_owner_pid()) is not None:
         if not _pid_alive(pid):
             for name in _SINGLETON:

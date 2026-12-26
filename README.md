@@ -20,12 +20,15 @@ no messages, and in **dry run**, which means it never clicks Send until you swit
 
 ## What you need
 
-- A Mac. (Linux should work too, but it is untested, and the background service below is Mac only.
-  Windows does not work.)
+- A Mac or Windows 10/11. (The bot was built and used on a Mac. Windows support is new and has not been tried
+  on a real Windows computer yet, so start in dry run. Linux is untested.)
+- [Git](https://git-scm.com/downloads).
 - Google Chrome.
 - [uv](https://docs.astral.sh/uv/getting-started/installation/), which installs Python and everything else.
 
 ## Start it
+
+In Terminal (Mac) or PowerShell (Windows):
 
 ```bash
 git clone https://github.com/PatrikMihal/linkedin-outreach-bot.git
@@ -64,11 +67,18 @@ The bot also does these things by itself:
 | Skips people outside IT/tech | `targeting.it_only` | off |
 | Never contacts the people you list | `do_not_contact` | empty |
 
-These have no button in the dashboard yet. Change them from a terminal while the bot is running, for example:
+These have no button in the dashboard yet. Change them from a terminal while the bot is running, for example on a Mac:
 
 ```bash
 curl -X PUT http://127.0.0.1:8765/api/settings -H 'Content-Type: application/json' \
   -d '{"min_mutual_connections": 0, "do_not_contact": ["https://www.linkedin.com/in/jane-doe/", "John Smith"]}'
+```
+
+The same in PowerShell on Windows:
+
+```powershell
+$body = '{"min_mutual_connections": 0, "do_not_contact": ["https://www.linkedin.com/in/jane-doe/", "John Smith"]}'
+Invoke-RestMethod -Method Put -Uri http://127.0.0.1:8765/api/settings -ContentType 'application/json' -Body $body
 ```
 
 A new `do_not_contact` list replaces the old one, so always send the whole list. Put your customers
@@ -104,7 +114,8 @@ uv run cli.py install-service     # starts when you log in, restarts if it crash
 uv run cli.py uninstall-service   # removes it
 ```
 
-The Mac has to be awake for the bot to work.
+On Windows, run `uv run cli.py serve` and keep that window open instead.
+The computer has to be awake for the bot to work.
 
 ## Your data stays with you
 

@@ -733,7 +733,7 @@ PAGES.session = async (main) => {
                 <textarea class="input mono" id="s-cookies" autocomplete="off" spellcheck="false" placeholder="AQEDAR…   or   li_at=…; JSESSIONID=…   or a JSON cookie export" required></textarea>
                 <span class="help">Paste just the li_at value, a cookie header, or the JSON export from a cookie extension.</span></div>
               <div class="field"><label for="s-ua">Your browser's user agent (recommended)</label>
-                <input class="input mono" id="s-ua" value="${esc(sess.user_agent)}" placeholder="Mozilla/5.0 (Macintosh; …">
+                <input class="input mono" id="s-ua" value="${esc(sess.user_agent)}" placeholder="Mozilla/5.0 (…">
                 <span class="help">Using the same browser signature as where the cookie came from looks less suspicious. Get it by typing <code>navigator.userAgent</code> in that browser's console.</span></div>
               <div><button class="btn primary" type="submit" id="s-save">${icon("check", "sm")}Save and verify</button></div>
             </form></div>
@@ -744,7 +744,7 @@ PAGES.session = async (main) => {
             <li>Open DevTools (<code>⌥⌘I</code>) → <strong>Application</strong> → <strong>Cookies</strong> → <code>https://www.linkedin.com</code>.</li>
             <li>Copy the value of <code>li_at</code> (and optionally <code>JSESSIONID</code>).</li>
             <li>Paste it here and save.</li></ol>
-          <div class="alert info mt">${icon("shield")}<div class="body"><strong>Stays on this Mac</strong>Cookies are stored in <code>data/session.json</code> (readable only by you) and only sent to linkedin.com. Treat <code>li_at</code> like a password: anyone with it is logged in as you. Logging out of LinkedIn everywhere invalidates it.</div></div>
+          <div class="alert info mt">${icon("shield")}<div class="body"><strong>Stays on this computer</strong>Cookies are stored in <code>data/session.json</code> (readable only by you) and only sent to linkedin.com. Treat <code>li_at</code> like a password: anyone with it is logged in as you. Logging out of LinkedIn everywhere invalidates it.</div></div>
           <div class="alert warn">${icon("alert")}<div class="body"><strong>Account risk</strong>LinkedIn's terms don't allow automation. Keep limits low, work hours human, and stop if you see security checks.</div></div>
         </div>
       </div>`;
@@ -851,9 +851,9 @@ PAGES.autopilot = async (main) => {
             <td class="num">${u.input_tokens} / ${u.output_tokens}</td><td class="num">${fmtUsd(u.cost_usd)}</td></tr>`).join("")}</tbody></table></div></details>` : ""}
       </div>
 
-      <div class="card"><div class="card-head"><div><h2>Run in the background</h2><p>Keep the bot running whenever you're logged in to this Mac, even with this tab closed.</p></div></div>
+      <div class="card"><div class="card-head"><div><h2>Run in the background</h2><p>Mac only: keep the bot running whenever you're logged in, even with this tab closed. On Windows, leave the terminal window open instead.</p></div></div>
         <pre class="code-block mono">cd ${esc("linkedin-outreach-bot")} && uv run cli.py install-service</pre>
-        <p class="help mt">Removes with <code>uv run cli.py uninstall-service</code>. The Mac has to be awake: actions due during sleep run after it wakes, inside working hours.</p></div>
+        <p class="help mt">Removes with <code>uv run cli.py uninstall-service</code>. The computer has to be awake: actions due during sleep run after it wakes, inside working hours.</p></div>
 
       <div class="row"><button class="btn primary" type="submit" id="save-bottom">${icon("check", "sm")}Save settings</button></div>
     </form>`;
