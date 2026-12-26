@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Outreach Console</title>
+  <script>
+    /* theme before first paint: dark by default, light only if chosen */
+    try { if (localStorage.getItem("oc-theme") === "light") document.documentElement.dataset.theme = "light"; } catch (e) { /* storage blocked */ }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%231a0805'/><rect x='.5' y='.5' width='31' height='31' fill='none' stroke='%23f2e3e0' stroke-opacity='.35'/><path d='M9 22l14-6-14-6v4.5l9 1.5-9 1.5z' fill='%23f2875a'/></svg>">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="#/overview">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="i sm" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+        </span>
+        <span class="brand-text">Outreach Console</span>
+      </a>
+      <nav class="nav" id="nav" aria-label="Main"></nav>
+      <div class="topbar-end">
+        <div class="sidebar-foot" id="sidebar-foot"></div>
+        <button class="theme-toggle" id="theme-toggle" type="button">Light mode</button>
+      </div>
+    </header>
+    <main class="main" id="main" tabindex="-1"></main>
+  </div>
+  <div class="toasts" id="toasts" aria-live="polite" role="status"></div>
+  <script>
+    (() => {
+      const btn = document.getElementById("theme-toggle"), root = document.documentElement;
+      const sync = () => { btn.textContent = root.dataset.theme === "light" ? "Dark mode" : "Light mode"; };
+      btn.addEventListener("click", () => {
+        root.dataset.theme = root.dataset.theme === "light" ? "dark" : "light";
+        try { localStorage.setItem("oc-theme", root.dataset.theme); } catch (e) { /* storage blocked */ }
+        sync();
+      });
+      sync();
+    })();
+  </script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+[project]
+name = "linkedin-outreach"
+version = "0.1.0"
+description = "Local LinkedIn outreach bot with a web dashboard and an autonomous mode"
+requires-python = ">=3.12"
+dependencies = [
+    "anthropic>=2.4.0",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "playwright>=1.64.1",
+    "python-dotenv>=1.2.4",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

@@ -1,0 +1,22 @@
+# Secrets and logins: never in git
+.env
+.env.*
+!.env.example
+.li-profile/
+CLAUDE.local.md
+
+# Your leads, messages and cookies: never in git
+data/
+drafts/
+backups/
+exports/
+*.sqlite3
+*.sqlite3-*
+*.csv
+
+# Clutter
+.venv/
+logs/
+__pycache__/
+.pytest_cache/
+.DS_Store
